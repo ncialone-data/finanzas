@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tablero de finanzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Outfit:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a0e; --bg2:#0c0f15;
+  --panel:#11141c; --panel2:#161a24;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --tx:#e9ebf0; --mut:#888fa0; --mut2:#5c6373;
+  --acc:#b8ff36; --acc-d:#86c014; --teal:#34e3c6;
+  --r:16px;
+}
+
+body.light{
+  --bg:#eef0f7; --bg2:#e4e7f2;
+  --panel:#ffffff; --panel2:#f7f8fd;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.15);
+  --tx:#12172a; --mut:#546078; --mut2:#8892a8;
+  --acc:#2563eb; --acc-d:#1d4ed8;
+  --teal:#0891b2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(900px 600px at 88% -8%, rgba(184,255,54,.10), transparent 60%),
+    radial-gradient(800px 600px at 0% 8%, rgba(52,227,198,.07), transparent 55%),
+    var(--bg);
+  color:var(--tx);font-family:"Outfit",sans-serif;min-height:100vh;
+  padding:clamp(14px,2.4vw,34px);-webkit-font-smoothing:antialiased;
+}
+body.light{
+  background:
+    radial-gradient(900px 500px at 90% -5%, rgba(37,99,235,.06), transparent 60%),
+    radial-gradient(700px 500px at 0% 10%, rgba(8,145,178,.04), transparent 55%),
+    var(--bg);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(circle at 50% 35%,#000,transparent 88%)}
+.wrap{max-width:1320px;margin:0 auto;position:relative;z-index:1}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.brand h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(28px,4.6vw,52px);line-height:.95;letter-spacing:-.03em}
+.brand h1 b{color:var(--acc)}
+.brand .sub{color:var(--mut);font-size:14px;margin-top:8px;display:flex;align-items:center;gap:9px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:pulse 2.2s infinite}
+body.light .dot{box-shadow:0 0 8px rgba(37,99,235,.4)}
+@keyframes pulse{50%{opacity:.35}}
+.lado{display:flex;align-items:center;gap:14px}
+.scope{text-align:right}
+.scope .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2)}
+.scope .who{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(16px,2vw,22px);color:var(--teal);margin-top:2px}
+.scope .hace{font-size:11px;color:var(--mut2);margin-top:1px}
+.scope.viejo .who,.scope.viejo .hace{color:#f59e0b}
+.theme-toggle{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:6px 12px;cursor:pointer;
+  display:flex;align-items:center;gap:7px;font-family:"Outfit",sans-serif;font-size:13px;color:var(--mut);transition:all .2s;user-select:none;white-space:nowrap}
+.theme-toggle:hover{color:var(--tx);border-color:var(--acc)}
+.theme-icon{font-size:15px}
+.cutbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+body.light .cutbar{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.xlsx-btn{font-family:"Outfit",sans-serif;font-size:12px;color:#0a0b0f;background:var(--acc);border:none;border-radius:8px;padding:7px 14px;cursor:pointer;transition:.16s;font-weight:600;white-space:nowrap}
+.xlsx-btn:hover{background:var(--acc-d)}
+.xlsx-btn.loading{opacity:.6;pointer-events:none}
+body.light .xlsx-btn{background:#1e3a5f;color:#fff}
+body.light .xlsx-btn:hover{background:#2563eb}
+.file-status{font-size:12px;color:var(--mut)}
+.card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px 20px;margin-bottom:14px}
+body.light .card{box-shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05)}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;cursor:pointer;user-select:none}
+.c-title{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.c-note{font-size:12px;color:var(--mut);text-align:right}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{font-family:"Outfit",sans-serif;font-size:13px;color:var(--mut);background:none;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;transition:.16s;white-space:nowrap}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--acc);color:#0a0b0f;font-weight:600;box-shadow:0 0 16px rgba(184,255,54,.3)}
+body.light .seg{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08)}
+body.light .seg button.on{background:#1e3a5f;color:#fff;box-shadow:0 2px 8px rgba(30,58,95,.25)}
+.tbl th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl td{overflow:visible}
+@media(max-width:600px){
+  body{padding:10px 10px 24px}
+  header{gap:12px}
+  .brand h1{font-size:clamp(26px,8vw,38px)}
+  .lado{width:100%;justify-content:space-between}
+  .card{padding:14px 12px 16px}
+  .c-title{font-size:15px}
+}
+</style>
+</head>
+<body class="light">
+<div class="wrap">
+<header>
+  <div class="brand">
+    <h1>Tablero de <b>finanzas</b></h1>
+    <div class="sub"><span class="dot"></span><span>Tasas de SGR y financieras</span></div>
+  </div>
+  <div class="lado">
+    <button class="theme-toggle" type="button" onclick="toggleTheme()"><span class="theme-icon" id="themeIcon">🌙</span><span id="themeLabel">Modo oscuro</span></button>
+    <div class="scope" id="frescura" title="Última fecha con tasas cargadas en la planilla"><div class="lbl">Datos hasta</div><div class="who" id="datosHasta">—</div><div class="hace" id="datosHace"></div></div>
+  </div>
+</header>
+
+<div class="cutbar">
+  <button class="xlsx-btn" type="button" id="btnActualizar">↻ Actualizar datos</button>
+  <span class="file-status" id="estado"></span>
+</div>
+<div class="card">
+  <div class="c-head" id="financierasHead" title="Clic para mostrar u ocultar la tabla completa">
+    <span class="c-title">Financieras <span id="finCaret" style="font-size:12px;color:var(--mut2)">▾</span></span>
+    <span class="c-note" id="financierasNote"></span>
+  </div>
+  <div id="financierasWrap"></div>
+</div>
+</div>
+
+<script>
+const fmtFull=n=>'$'+n.toLocaleString('es-AR',{maximumFractionDigits:0});
+function chqParseCsv(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===','){r.push(f);f='';}else if(c==='\n'){r.push(f);rows.push(r);r=[];f='';}else if(c!=='\r')f+=c;}if(f||r.length){r.push(f);rows.push(r);}return rows;}
+function chqDate(s){const p=String(s||'').trim().split('/');if(p.length!==3)return null;const d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d)?null:d;}
+const chqFmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+const FIN_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vSprHrNH9ri01Fnm3KJKMVR-sa6WgdVz6AnQIqgGqtVbc_cTdi_r3t7Wglr98OOjhkueuW2MH3BQm2c/pub?gid=1548787129&single=true&output=csv';
+let FIN={fechas:[],grupos:[]}; // fechas:[Date]; grupos:[{nombre,ents:[{nombre,vals:[num|null]}]}]
+let finDetalleAbierto=true; // acá la tabla arranca abierta: es el contenido principal; clic en título/tarjetas la oculta
+let finEstado='cargando';
+function finParse(rows){
+  const dRow=rows.findIndex(r=>r.slice(1).some(c=>/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(c).trim())));
+  if(dRow<0) return {fechas:[],grupos:[]};
+  const cols=[];rows[dRow].forEach((c,i)=>{if(i>0&&/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(c).trim()))cols.push(i);});
+  const fechas=cols.map(i=>chqDate(rows[dRow][i]));
+  const grupos=[];let g=null;
+  for(let i=dRow+1;i<rows.length;i++){
+    const r=rows[i],nom=String(r[0]||'').trim(), up=nom.toUpperCase();
+    if(!nom) continue;
+    const vacio=cols.every(ci=>String(r[ci]||'').trim()==='');
+    if(up.startsWith('TOTAL')) continue;                       // totales de la hoja: se recalculan
+    if((up==='SGR'||up==='FINANCIERAS')&&vacio){g={nombre:nom,ents:[]};grupos.push(g);continue;}
+    if(!g){g={nombre:'ENTIDADES',ents:[]};grupos.push(g);}
+    g.ents.push({nombre:nom,vals:cols.map(ci=>{const t=String(r[ci]||'').trim().replace('%','').replace(',','.');const v=parseFloat(t);return t===''||isNaN(v)?null:v;})});
+  }
+  return {fechas,grupos};
+}
+async function loadFinancieras(){
+  try{
+    const res=await fetch(FIN_URL);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    FIN=finParse(chqParseCsv(await res.text()));
+    finEstado='ok';
+  }catch(e){ console.error('[Financieras]',e); finEstado='error'; }
+  renderFinancieras();
+}
+function renderFinancieras(){
+  const wrap=document.getElementById('financierasWrap'); if(!wrap) return;
+  if(finEstado==='cargando'){ wrap.innerHTML='<div style="font-size:12px;color:var(--mut)">Cargando tasas…</div>'; return; }
+  if(finEstado==='error'){ wrap.innerHTML='<div style="font-size:12px;color:#f87171">No se pudo leer la solapa FINANCIERAS. Verificá que esté publicada en la web y probá "Actualizar datos".</div>'; return; }
+  if(!FIN.fechas.length||!FIN.grupos.length){ wrap.innerHTML='<div style="font-size:12px;color:var(--mut)">No hay tasas cargadas.</div>'; return; }
+  const n=FIN.fechas.length;
+  const note=document.getElementById('financierasNote');
+  if(note) note.textContent=`${n} ${n===1?'día':'días'} · ${chqFmt(FIN.fechas[0])}${n>1?' a '+chqFmt(FIN.fechas[n-1]):''}`;
+  const fmtT=v=>(Math.round(v*10)/10).toLocaleString('es-AR')+'%';
+  // Tasa más baja de cada día entre todas las entidades con tasa
+  const min=FIN.fechas.map((_,j)=>{const vs=FIN.grupos.flatMap(g=>g.ents.map(e=>e.vals[j])).filter(v=>v!==null);return vs.length?Math.min(...vs):null;});
+  const celda=(vals,j,esProm)=>{
+    const v=vals[j];
+    if(v===null||v===undefined) return `<td style="padding:6px 10px;text-align:right;color:var(--mut2);font-family:'IBM Plex Mono',monospace;font-size:12px">—</td>`;
+    let prev=null;for(let k=j-1;k>=0;k--){if(vals[k]!==null&&vals[k]!==undefined){prev=vals[k];break;}}
+    const d=prev===null?0:Math.round((v-prev)*10)/10;
+    const flecha=d>0?`<span style="color:#f87171;font-size:10px"> ▲${d.toLocaleString('es-AR')}</span>`:d<0?`<span style="color:#3f9d6e;font-size:10px"> ▼${Math.abs(d).toLocaleString('es-AR')}</span>`:'';
+    const mejor=!esProm&&min[j]!==null&&v===min[j];
+    return `<td style="padding:6px 10px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;${esProm?'font-weight:700;':''}${mejor?'color:#3f9d6e;font-weight:700;':''}">${fmtT(v)}${flecha}</td>`;
+  };
+  const stick='position:sticky;left:0;background:var(--panel);z-index:1;';
+  const head=`<thead><tr style="border-bottom:1px solid var(--line2)"><th style="${stick}padding:5px 10px;text-align:left;font-weight:600;min-width:170px">ENTIDAD</th>${FIN.fechas.map(f=>`<th style="padding:5px 10px;text-align:right;font-weight:600;white-space:nowrap">${chqFmt(f)}</th>`).join('')}</tr></thead>`;
+  let body='';
+  FIN.grupos.forEach(g=>{
+    body+=`<tr style="background:rgba(96,165,250,.08)"><td colspan="${n+1}" style="padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mut2)"><span style="position:sticky;left:10px">${g.nombre}</span></td></tr>`;
+    g.ents.forEach(e=>{
+      body+=`<tr style="border-bottom:1px solid var(--line)"><td style="${stick}padding:6px 10px;font-size:12px">${e.nombre}</td>${FIN.fechas.map((_,j)=>celda(e.vals,j,false)).join('')}</tr>`;
+    });
+    const prom=FIN.fechas.map((_,j)=>{const vs=g.ents.map(e=>e.vals[j]).filter(v=>v!==null);return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;});
+    body+=`<tr style="border-top:1px solid var(--line2);border-bottom:2px solid var(--line2)"><td style="${stick}padding:6px 10px;font-size:12px;font-weight:700">Promedio ${g.nombre==='SGR'?'SGR':g.nombre.toLowerCase()}</td>${FIN.fechas.map((_,j)=>celda(prom,j,true)).join('')}</tr>`;
+  });
+  const detalleHtml=`<div style="overflow-x:auto" id="finScroll"><table class="tbl" style="border-collapse:collapse;min-width:100%;font-size:11.5px">${head}<tbody>${body}</tbody></table></div>
+    <div style="font-size:10.5px;color:var(--mut2);margin-top:8px">En verde, la tasa más baja de cada día. ▲/▼ indican la variación contra la tasa anterior cargada de esa entidad. El promedio es simple, sobre las entidades con tasa cargada ese día. Tasas tal como figuran en la hoja de Finanzas.</div>`;
+  // Resumen (siempre visible): estado de tasas en la última fecha cargada
+  const jL=n-1, jP=n-2;
+  const todas=FIN.grupos.flatMap(g=>g.ents.map(e=>({nom:e.nombre,v:e.vals[jL]}))).filter(x=>x.v!==null);
+  const grp=(g,j)=>{const vs=j>=0?g.ents.map(e=>e.vals[j]).filter(v=>v!==null):[];return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;};
+  const box=(lbl,val,sub,col)=>`<div style="padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);min-width:170px;flex:1">
+      <div style="font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.08em">${lbl}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;margin-top:3px;color:${col||'var(--tx)'}">${val}</div>
+      <div style="font-size:10.5px;color:var(--mut2);margin-top:2px">${sub}</div></div>`;
+  const varTxt=(a,b)=>{if(a===null||b===null)return '';const d=Math.round((a-b)*10)/10;return d>0?`<span style="color:#f87171"> ▲${d.toLocaleString('es-AR')}</span>`:d<0?`<span style="color:#3f9d6e"> ▼${Math.abs(d).toLocaleString('es-AR')}</span>`:' sin cambios';};
+  const fecha=chqFmt(FIN.fechas[jL]);
+  const cards=[];
+  if(todas.length){
+    const mn=todas.reduce((a,b)=>b.v<a.v?b:a), mx=todas.reduce((a,b)=>b.v>a.v?b:a);
+    cards.push(box('Tasa más baja · '+fecha,fmtT(mn.v),mn.nom,'#3f9d6e'));
+    cards.push(box('Tasa más alta · '+fecha,fmtT(mx.v),mx.nom,'#f87171'));
+  }
+  // Por grupo: último día con alguna tasa cargada (si el grupo no tiene tasas en la última fecha global usa su último día disponible) y el día anterior con datos
+  FIN.grupos.forEach(g=>{
+    let jg=-1;for(let j=n-1;j>=0;j--){if(grp(g,j)!==null){jg=j;break;}}
+    let jp=-1;for(let j=jg-1;j>=0;j--){if(grp(g,j)!==null){jp=j;break;}}
+    const v=jg>=0?grp(g,jg):null,p=jp>=0?grp(g,jp):null;
+    cards.push(box('Promedio '+(g.nombre==='SGR'?'SGR':g.nombre.toLowerCase()),v===null?'—':fmtT(v),v===null?'sin tasas cargadas':'al '+chqFmt(FIN.fechas[jg])+varTxt(v,p)+(p!==null?' vs '+chqFmt(FIN.fechas[jp]):'')));
+  });
+  const resumen=`<div data-fin-toggle="1" style="cursor:pointer;display:flex;flex-wrap:wrap;gap:10px">${cards.join('')}</div>`;
+  wrap.innerHTML=resumen+(finDetalleAbierto?`<div style="margin-top:12px">${detalleHtml}</div>`:'');
+  const caret=document.getElementById('finCaret'); if(caret) caret.textContent=finDetalleAbierto?'▾':'▸';
+  const tg=()=>{finDetalleAbierto=!finDetalleAbierto;renderFinancieras();};
+  const hd=document.getElementById('financierasHead'); if(hd) hd.onclick=tg;
+  wrap.querySelectorAll('[data-fin-toggle]').forEach(el=>{el.onclick=tg;});
+  const sc=document.getElementById('finScroll'); if(sc) sc.scrollLeft=sc.scrollWidth;
+}
+
+// ── Fecha del último dato cargado en la planilla: si tiene más de 3 días se marca en ámbar ──
+function mostrarFrescura(fecha){
+  const caja=document.getElementById('frescura'), hace=document.getElementById('datosHace');
+  caja.classList.remove('viejo'); hace.textContent='';
+  document.getElementById('datosHasta').textContent=fecha?chqFmt(fecha):'—';
+  if(!fecha) return;
+  const hoy=new Date(); hoy.setHours(0,0,0,0);
+  const dias=Math.round((hoy-fecha)/864e5);
+  hace.textContent=dias<=0?'al día':dias===1?'hace 1 día':'hace '+dias+' días';
+  caja.classList.toggle('viejo',dias>3);
+}
+function aplicarTema(claro){
+  document.body.classList.toggle('light',claro);
+  document.getElementById('themeIcon').textContent=claro?'🌙':'☀️';
+  document.getElementById('themeLabel').textContent=claro?'Modo oscuro':'Modo claro';
+}
+function toggleTheme(){
+  const claro=!document.body.classList.contains('light');
+  aplicarTema(claro);
+  try{localStorage.setItem('theme',claro?'light':'dark');}catch(e){}
+}
+try{aplicarTema(localStorage.getItem('theme')!=='dark');}catch(e){}
+
+async function actualizar(){
+  const btn=document.getElementById('btnActualizar'), est=document.getElementById('estado');
+  btn.classList.add('loading'); btn.textContent='↻ Cargando…'; est.textContent='';
+  await loadFinancieras();
+  mostrarFrescura(finEstado==='ok'?FIN.fechas.filter((_,j)=>FIN.grupos.some(g=>g.ents.some(e=>e.vals[j]!==null))).reduce((a,b)=>a&&a>b?a:b,null):null);
+  est.textContent=finEstado==='ok'?'Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
+  btn.classList.remove('loading'); btn.textContent='↻ Actualizar datos';
+}
+document.getElementById('btnActualizar').onclick=actualizar;
+renderFinancieras();
+actualizar();
+</script>
+</body>
+</html>
+<!-- 01 - pedido 28/12/2026 (gerencia): tablero de Finanzas con la seccion "Financieras", que se muda desde el tablero de ventas (v231) con los mismos calculos. La tabla arranca abierta y se agrega "Datos hasta". Los datos salen solo de la solapa FINANCIERAS. -->
+<!-- - breve descripcion de lo hecho: financieras trasladadas desde ventas -->
+<!-- 02 - el titulo de cada grupo (SGR / FINANCIERAS) queda a la vista al desplazar la tabla. -->
+<!-- - breve descripcion de lo hecho: titulos de grupo siempre visibles -->
